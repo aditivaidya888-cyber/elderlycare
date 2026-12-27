@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainer Login | Meet Margaret</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f3eb;
+            font-family: 'DM Sans', sans-serif;
+            color: #263d32;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #fffefa;
+            padding: 42px;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(38, 61, 50, 0.10);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            margin: 0 0 8px;
+            color: #345b46;
+        }
+
+        .brand p {
+            margin: 0;
+            color: #78847b;
+            font-size: 14px;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #78847b;
+            font-size: 14px;
+            margin-bottom: 26px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 17px 0 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d9dfd8;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus {
+            border-color: #527d60;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #345b46;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #294936;
+        }
+
+        #error {
+            color: #b33b35;
+            font-size: 13px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: #527d60;
+            font-size: 14px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="login-card">
+        <div class="brand">
+            <h1>Meet Margaret</h1>
+            <p>AI-Powered Communication & Dignity Training</p>
+        </div>
+
+        <h2>Trainer Login</h2>
+        <p class="description">
+            Authorized trainer access only.
+        </p>
+
+        <form id="trainerLoginForm">
+            <label for="username">Trainer Username</label>
+            <input
+                type="text"
+                id="username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="loginButton">
+                Login as Trainer
+            </button>
+
+            <p id="error"></p>
+        </form>
+
+        <a class="back" href="/">Back to Student Login</a>
+    </main>
+
+    <script>
+        const form = document.getElementById("trainerLoginForm");
+        const errorBox = document.getElementById("error");
+        const loginButton = document.getElementById("loginButton");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            errorBox.textContent = "";
+            loginButton.disabled = true;
+            loginButton.textContent = "Signing in...";
+
+            try {
+                const response = await fetch("/api/trainer/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: document.getElementById("username").value,
+                        password: document.getElementById("password").value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Trainer login failed.");
+                }
+
+                window.location.href = data.redirect;
+
+            } catch (error) {
+                errorBox.textContent = error.message;
+            } finally {
+                loginButton.disabled = false;
+                loginButton.textContent = "Login as Trainer";
+            }
+        });
+    </script>
+</body>
+</html>

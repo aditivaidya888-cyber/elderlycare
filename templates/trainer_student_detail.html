@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Details | Meet Margaret</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .dashboard {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #496d50;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .student-card,
+        .dashboard-section {
+            background: #fff;
+            border: 1px solid #e4e9e2;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .student-card h1 {
+            color: #385b40;
+        }
+
+        .dashboard-section h2 {
+            color: #526b55;
+        }
+
+        .session-card,
+        .report-card {
+            border: 1px solid #e4e9e2;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #eaf1e8;
+            color: #385b40;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.paused {
+            background: #fff1df;
+            color: #96652a;
+        }
+
+        .status.in_progress {
+            background: #e9eef8;
+            color: #405b8b;
+        }
+
+        .transcript {
+            background: #f7f8f5;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+            overflow-wrap: anywhere;
+        }
+
+        .report-card h3 {
+            color: #496d50;
+        }
+
+        .report-card ul {
+            padding-left: 22px;
+        }
+
+        .empty-state {
+            color: #777;
+            padding: 15px 0;
+        }
+
+        .logout-link {
+            color: #8c4949;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="dashboard">
+
+    <a href="{{ url_for('trainer_dashboard') }}" class="back-link">
+        ← Back to Trainer Dashboard
+    </a>
+
+    <div style="float: right;">
+        <a href="{{ url_for('logout') }}" class="logout-link">
+            Log out
+        </a>
+    </div>
+
+    <!-- STUDENT PROFILE -->
+    <section class="student-card">
+        <h1>{{ student.username }}</h1>
+        <p><strong>Student ID:</strong> {{ student.id }}</p>
+        <p><strong>Registered:</strong> {{ student.created_at }}</p>
+    </section>
+
+    <!-- PRACTICE HISTORY -->
+    <section class="dashboard-section">
+        <h2>Practice History</h2>
+<p>For privacy, conversation transcripts are not retained. Session dates, status and feedback are shown below.</p>
+
+        {% if sessions %}
+            {% for item in sessions %}
+            <div class="session-card">
+
+                <h3>Practice Session #{{ item.id }}</h3>
+
+                <p>
+                    <strong>Started:</strong>
+                    {{ item.started_at }}
+                </p>
+
+                <p>
+                    <strong>Ended:</strong>
+                    {{ item.ended_at or "Not ended" }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status {{ item.status }}">
+                        {{ item.status.replace('_', ' ')|title }}
+                    </span>
+                </p>
+</div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">
+                This student has not completed any practice sessions.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- FEEDBACK REPORTS -->
+    <section class="dashboard-section">
+        <h2>Feedback Reports</h2>
+
+        {% if reports %}
+            {% for report in reports %}
+            <div class="report-card">
+
+                <h3>Feedback Report #{{ report.id }}</h3>
+
+                <p>
+                    <strong>Practice date:</strong>
+                    {{ report.started_at }}
+                </p>
+
+                <p>
+                    <strong>Report date:</strong>
+                    {{ report.created_at }}
+                </p>
+
+                <h4>Overall Summary</h4>
+                <p>{{ report.summary }}</p>
+
+                <h4>Strengths</h4>
+                {% set strengths = report.strengths|from_json %}
+                {% if strengths %}
+                    <ul>
+                        {% for strength in strengths %}
+                            <li>{{ strength }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No specific strengths recorded.</p>
+                {% endif %}
+
+                <h4>Areas for Improvement</h4>
+                {% set improvements = report.improvements|from_json %}
+                {% if improvements %}
+                    <ul>
+                        {% for improvement in improvements %}
+                            <li>{{ improvement }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No specific improvements recorded.</p>
+                {% endif %}
+
+                <h4>Consent and Dignity</h4>
+                <p>{{ report.consent_and_dignity }}</p>
+
+                <h4>Pressure Detected</h4>
+                <p>
+                    {{ "Yes" if report.pressure_detected else "No" }}
+                </p>
+
+                <h4>Recovery</h4>
+                <p>{{ report.recovery }}</p>
+
+                <h4>Recommended Next Step</h4>
+                <p>{{ report.next_step }}</p>
+
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">
+                No feedback reports are available for this student yet.
+            </p>
+        {% endif %}
+    </section>
+
+</main>
+</body>
+</html>

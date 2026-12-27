@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Meet Margaret | AI Communication Simulator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<main class="container">
+
+    <header>
+        <h1>Meet Margaret</h1>
+        <p>AI-Powered Communication & Dignity Training</p>
+    </header>
+
+    <!-- ACCOUNT SECTION -->
+    <section id="auth-section">
+
+        <h2>Welcome to Meet Margaret</h2>
+
+        <p>
+            Sign in to continue your aged-care communication training.
+        </p>
+
+        <div id="auth-message" role="status"></div>
+
+        <!-- LOGIN -->
+        <div id="login-panel">
+
+            <h3>Login to your account</h3>
+
+            <form id="login-form">
+
+                <input
+                    type="text"
+                    id="login-username"
+                    placeholder="Username"
+                    autocomplete="username"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="login-password"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" id="login-btn">
+                    Login
+                </button>
+
+            </form>
+
+            <p>
+                Don't have a student account?
+
+                <button type="button" id="show-register">
+                    Create Student Account
+                </button>
+            </p>
+
+        </div>
+
+        <!-- REGISTER -->
+        <div id="register-panel" hidden>
+
+            <h3>Create Student Account</h3>
+
+            <form id="register-form">
+
+                <input
+                    type="text"
+                    id="register-username"
+                    placeholder="Choose a username"
+                    minlength="3"
+                    maxlength="30"
+                    autocomplete="username"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="register-password"
+                    placeholder="Create a password (minimum 8 characters)"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button type="submit" id="register-btn">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p>
+                Already registered?
+
+                <button type="button" id="show-login">
+                    Back to Login
+                </button>
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- SIMULATOR SECTION -->
+    <section id="simulator-section" hidden>
+
+        <!-- ACCOUNT BAR -->
+        <div class="account-bar">
+
+            <span id="welcome-user"></span>
+
+            <button type="button" id="dashboard-btn">
+                Dashboard
+            </button>
+
+            <button type="button" id="logout-btn">
+                Logout
+            </button>
+
+        </div>
+
+
+        <!-- RESIDENT CARD -->
+        <section class="resident-card">
+
+            <div class="avatar">M</div>
+
+            <div class="resident-info">
+
+                <h2>Margaret</h2>
+
+                <p>
+                    82 years old · Residential Care Resident
+                </p>
+
+                <span id="status-message">
+                    Ready to begin
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- TRAINING SCENARIO -->
+        <section class="training-info">
+
+            <h3>Today's Care Scenario</h3>
+
+            <p>
+                Margaret is unsure about a shower. Help prepare the water,
+                towel and clean clothes. Check her comfort, preferences,
+                privacy and consent.
+            </p>
+
+            <p class="training-note">
+                Respect her choice. Do not pressure her if she declines.
+                The simulation ends when preparation is complete and she is ready.
+            </p>
+
+        </section>
+
+
+        <!-- CONVERSATION -->
+        <section class="conversation">
+
+            <div id="chat-messages" class="chat-messages">
+            </div>
+
+        </section>
+
+
+        <!-- CONTROLS -->
+        <section class="controls">
+
+            <input
+                type="text"
+                id="message-input"
+                placeholder="Type your response to Margaret..."
+                autocomplete="off"
+                disabled
+            >
+
+            <button id="send-btn" disabled>
+                Send
+            </button>
+
+            <button id="start-btn">
+                Start Conversation
+            </button>
+
+            <button id="mic-btn" disabled>
+                🎤 Voice
+            </button>
+
+            <button id="end-btn" disabled>
+                End & Get Feedback
+            </button>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+
+            <p>
+                A learning simulation for respectful,
+                person-centred aged care.
+            </p>
+
+        </footer>
+
+    </section>
+
+</main>
+
+
+<!-- EXISTING SIMULATOR JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+
+<!-- LOGIN AND REGISTRATION JAVASCRIPT -->
+<script>
+
+const authSection = document.getElementById("auth-section");
+const simulatorSection = document.getElementById("simulator-section");
+const authMessage = document.getElementById("auth-message");
+
+function showMessage(message) {
+    authMessage.textContent = message;
+}
+
+function showSimulator(user) {
+
+    authSection.hidden = true;
+    simulatorSection.hidden = false;
+
+    document.getElementById("welcome-user").textContent =
+        "Welcome, " + user.username + " (" + user.role + ")";
+
+    document.getElementById("dashboard-btn").onclick = function () {
+
+        if (user.role === "trainer") {
+            window.location.href = "/trainer/dashboard";
+        } else {
+            window.location.href = "/student/dashboard";
+        }
+
+    };
+
+}
+
+
+// ==========================================
+// SWITCH TO REGISTER
+// ==========================================
+
+document.getElementById("show-register").addEventListener(
+    "click",
+    function () {
+
+        document.getElementById("login-panel").hidden = true;
+        document.getElementById("register-panel").hidden = false;
+
+        showMessage("");
+
+    }
+);
+
+
+// ==========================================
+// SWITCH TO LOGIN
+// ==========================================
+
+document.getElementById("show-login").addEventListener(
+    "click",
+    function () {
+
+        document.getElementById("register-panel").hidden = true;
+        document.getElementById("login-panel").hidden = false;
+
+        showMessage("");
+
+    }
+);
+
+
+// ==========================================
+// STUDENT REGISTRATION
+// ==========================================
+
+document.getElementById("register-form").addEventListener(
+    "submit",
+    async function (e) {
+
+        e.preventDefault();
+
+        const username =
+            document.getElementById("register-username").value.trim();
+
+        const password =
+            document.getElementById("register-password").value;
+
+        const button = document.getElementById("register-btn");
+
+        button.disabled = true;
+        showMessage("Creating your account...");
+
+        try {
+
+            const response = await fetch("/api/register", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                showMessage(data.error || "Registration failed.");
+
+                return;
+
+            }
+
+            document.getElementById("register-form").reset();
+
+            document.getElementById("register-panel").hidden = true;
+            document.getElementById("login-panel").hidden = false;
+
+            document.getElementById("login-username").value = username;
+
+            showMessage(
+                "Account created successfully! Please log in."
+            );
+
+        } catch (error) {
+
+            showMessage("Unable to connect to the server.");
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// LOGIN
+// ==========================================
+
+document.getElementById("login-form").addEventListener(
+    "submit",
+    async function (e) {
+
+        e.preventDefault();
+
+        const username =
+            document.getElementById("login-username").value.trim();
+
+        const password =
+            document.getElementById("login-password").value;
+
+        const button = document.getElementById("login-btn");
+
+        button.disabled = true;
+
+        showMessage("Logging in...");
+
+        try {
+
+            const response = await fetch("/api/login", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                showMessage(data.error || "Login failed.");
+
+                return;
+
+            }
+
+            // Redirect according to the role returned by Flask.
+            if (data.redirect) {
+
+                window.location.href = data.redirect;
+
+            } else {
+
+                showMessage("Login response was incomplete.");
+
+            }
+
+        } catch (error) {
+
+            showMessage("Unable to connect to the server.");
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+document.getElementById("logout-btn").addEventListener(
+    "click",
+    async function () {
+
+        try {
+
+            await fetch("/api/logout", {
+                method: "POST"
+            });
+
+        } finally {
+
+            window.location.href = "/";
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// CHECK EXISTING LOGIN
+// ==========================================
+
+(async function checkLogin() {
+
+    try {
+
+        const response = await fetch("/api/me");
+
+        const data = await response.json();
+
+        if (response.ok && data.logged_in) {
+
+            const user = data.user;
+
+            // Trainer should go to trainer dashboard.
+            if (user.role === "trainer") {
+
+                window.location.href = "/trainer/dashboard";
+
+                return;
+
+            }
+
+            // Students can use the simulator here.
+            showSimulator(user);
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Could not check login status.",
+            error
+        );
+
+    }
+
+})();
+
+</script>
+
+</body>
+</html>
